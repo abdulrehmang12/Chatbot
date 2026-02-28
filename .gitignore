@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.py[cod]
+.env
+
+# Local runtime/session artifacts
+data/sessions.json
+workspace/
