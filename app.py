@@ -604,10 +604,10 @@ def extract_pdf():
 
 if __name__ == "__main__":
     print("\n" + "="*55)
-    print("🤖 FREE AI Coding Chatbot is starting...")
-    print("🟣 Groq     → Llama 3.3 70B  (Ultra Fast)")
-    print("🔴 DeepSeek → R1             (Best Reasoning)")
-    print("🟠 Mistral  → 7B Instruct    (Fast Generation)")
-    print("🌐 Open browser: http://localhost:5000")
+    print("[BOT] FREE AI Coding Chatbot is starting...")
+    print("[*] Groq     -> Llama 3.3 70B  (Ultra Fast)")
+    print("[*] DeepSeek -> R1             (Best Reasoning)")
+    print("[*] Mistral  -> 7B Instruct    (Fast Generation)")
+    print("[*] Open browser: http://localhost:5000")
     print("="*55 + "\n")
     app.run(debug=True, port=5000)
