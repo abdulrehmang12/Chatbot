@@ -452,12 +452,12 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 8px;
+            padding: 7px 8px;
             border-radius: 6px;
             cursor: pointer;
             color: var(--text-secondary);
             font-size: 13px;
-            transition: background .12s, color .12s;
+            transition: background 0.12s ease, color 0.12s ease;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -465,14 +465,14 @@
         }
 
         .chat-history-item:hover {
-            background: var(--bg-hover);
+            background: rgba(255, 255, 255, 0.05);
             color: var(--text-primary);
         }
 
         .chat-history-item.active {
-            background: var(--bg-muted);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-primary);
-            border-color: var(--border-default);
+            border-color: transparent;
         }
 
         .chat-history-item svg {
@@ -902,16 +902,16 @@
         }
 
         .qbtn {
-            background: var(--bg-overlay);
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-default);
-            border-radius: 20px;
+            border-radius: 18px;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 6px 14px;
+            padding: 6px 12px;
             font-size: 12px;
             font-family: inherit;
             font-weight: 500;
-            transition: all .15s;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             gap: 5px;
@@ -919,10 +919,10 @@
         }
 
         .qbtn:hover {
-            background: var(--bg-hover);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-primary);
-            border-color: #388bfd66;
-            box-shadow: 0 0 0 2px #388bfd18;
+            border-color: var(--accent-blue);
+            box-shadow: none;
         }
 
         /* ── MESSAGES ── */
@@ -937,30 +937,31 @@
 
         /* User message */
         .msg-user {
-            padding: 20px 24px;
+            padding: 16px 24px;
             display: flex;
             gap: 12px;
             align-items: flex-start;
             background: transparent;
+            transition: background 0.15s ease;
         }
 
         .msg-user:hover {
-            background: #0d111766;
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .avatar-user {
-            width: 28px;
-            height: 28px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             background: linear-gradient(135deg, #1f6feb, #388bfd);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
             color: white;
             flex-shrink: 0;
-            margin-top: 1px;
+            margin-top: 0;
         }
 
         .msg-user-body {
@@ -969,51 +970,53 @@
         }
 
         .msg-sender-name {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 500;
             color: var(--text-primary);
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
         .sender-timestamp {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 400;
             color: var(--text-muted);
+            opacity: 0.7;
         }
 
         .msg-text {
             color: var(--text-primary);
             font-size: 14px;
-            line-height: 1.7;
+            line-height: 1.5;
             word-break: break-word;
         }
 
         /* AI message */
         .msg-ai {
-            padding: 20px 24px;
+            padding: 16px 24px;
             display: flex;
             gap: 12px;
             align-items: flex-start;
-            background: var(--bg-overlay);
+            background: rgba(22, 27, 34, 0.4);
+            transition: background 0.15s ease;
         }
 
         .msg-ai:hover {
-            background: #161b22dd;
+            background: rgba(22, 27, 34, 0.7);
         }
 
         .avatar-ai {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 16px;
             flex-shrink: 0;
-            margin-top: 1px;
+            margin-top: 0;
         }
 
         .avatar-groq {
@@ -1034,9 +1037,9 @@
         }
 
         .sender-ai-name {
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -1066,55 +1069,56 @@
 
         /* Code blocks */
         .msg-text pre {
-            background: #0d1117;
-            border: 1px solid var(--border-default);
-            border-radius: 8px;
+            background: #010409;
+            border: 1px solid rgba(48, 54, 61, 0.6);
+            border-radius: 6px;
             padding: 0;
             overflow: hidden;
-            margin: 12px 0;
-            box-shadow: var(--shadow-sm);
+            margin: 10px 0;
+            box-shadow: none;
         }
 
         .code-header {
-            background: #161b22;
-            border-bottom: 1px solid var(--border-default);
-            padding: 7px 14px;
+            background: #0d1117;
+            border-bottom: 1px solid rgba(48, 54, 61, 0.6);
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 11px;
+            font-size: 12px;
             color: var(--text-muted);
+            font-weight: 500;
         }
 
         .code-lang {
-            font-weight: 600;
+            font-weight: 500;
             font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
         }
 
         .copy-btn {
             background: transparent;
-            border: 1px solid var(--border-default);
+            border: 1px solid transparent;
             border-radius: 4px;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 2px 10px;
+            padding: 3px 8px;
             font-size: 11px;
             font-family: inherit;
             display: flex;
             align-items: center;
             gap: 4px;
-            transition: all .15s;
+            transition: all 0.15s ease;
         }
 
         .copy-btn:hover {
-            background: var(--bg-hover);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-primary);
-            border-color: #484f58;
+            border-color: transparent;
         }
 
         .copy-btn.copied {
             color: var(--accent-green);
-            border-color: var(--accent-green);
+            border-color: transparent;
         }
 
         .msg-text pre code {
@@ -1162,9 +1166,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 6px;
-            padding: 8px 12px;
-            background: var(--bg-hover);
-            border: 1px solid var(--border-default);
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(48, 54, 61, 0.6);
             border-top: none;
             border-bottom-left-radius: 6px;
             border-bottom-right-radius: 6px;
@@ -1179,24 +1183,24 @@
             font-weight: 500;
             padding: 4px 8px;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             gap: 4px;
         }
 
         .c-action-btn:hover {
-            background: var(--bg-muted);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-primary);
-            border-color: var(--border-default);
+            border-color: transparent;
         }
 
         /* ── CHAT CODE CARD (Inline) ── */
         .chat-code-card {
             background: #0d1117;
-            border: 1px solid var(--border-default);
-            border-radius: 8px;
-            margin: 12px 0;
+            border: 1px solid rgba(48, 54, 61, 0.6);
+            border-radius: 6px;
+            margin: 10px 0;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -1208,10 +1212,10 @@
             align-items: center;
             padding: 8px 12px;
             background: #161b22;
-            border-bottom: 1px solid var(--border-default);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.6);
             font-size: 12px;
             color: var(--text-secondary);
-            font-weight: 600;
+            font-weight: 500;
         }
 
         .ccc-title {
@@ -1227,11 +1231,11 @@
             cursor: pointer;
             padding: 4px;
             border-radius: 4px;
-            transition: 0.15s;
+            transition: 0.15s ease;
         }
 
         .ccc-expand:hover {
-            background: var(--bg-hover);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-primary);
         }
 
@@ -1258,6 +1262,70 @@
             margin: 0;
             padding: 12px;
             overflow-x: auto;
+        }
+
+        .diff-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 4, 9, 0.65);
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .diff-modal.open {
+            display: flex;
+        }
+
+        .diff-modal-card {
+            width: min(980px, 96vw);
+            max-height: 84vh;
+            background: var(--bg-overlay);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .diff-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-default);
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-canvas);
+        }
+
+        .diff-modal-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .diff-modal-body {
+            flex: 1;
+            overflow: auto;
+            background: var(--bg-inset);
+            padding: 0;
+        }
+
+        .diff-modal-pre {
+            margin: 0;
+            padding: 12px;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            white-space: pre;
+        }
+
+        .c-action-btn.c-action-apply {
+            color: var(--accent-green);
         }
 
         /* ── TYPING INDICATOR ── */
@@ -1322,15 +1390,15 @@
 
         .input-area {
             border: 1px solid var(--border-default);
-            border-radius: 14px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
-            box-shadow: 0 6px 20px rgba(1, 4, 9, 0.25);
-            transition: border-color .15s, box-shadow .15s;
+            border-radius: 10px;
+            background: var(--bg-overlay);
+            box-shadow: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .input-area:focus-within {
-            border-color: #388bfd88;
-            box-shadow: 0 0 0 3px #388bfd1a, 0 10px 28px rgba(1, 4, 9, 0.35);
+            border-color: #388bfd;
+            box-shadow: 0 0 0 2px rgba(56, 139, 253, 0.15);
         }
 
         .input-box {
@@ -1338,12 +1406,12 @@
             border: 1px solid var(--border-default);
             border-radius: 10px;
             overflow: hidden;
-            transition: border-color .2s, box-shadow .2s;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .input-box:focus-within {
-            border-color: #388bfd88;
-            box-shadow: 0 0 0 3px #388bfd18;
+            border-color: #388bfd;
+            box-shadow: 0 0 0 2px rgba(56, 139, 253, 0.15);
         }
 
         .input-textarea-wrap {
@@ -1489,8 +1557,8 @@
 
         .send-btn {
             background: #238636;
-            border: 1px solid #2ea04340;
-            border-radius: 6px;
+            border: 1px solid transparent;
+            border-radius: 5px;
             color: white;
             cursor: pointer;
             width: 32px;
@@ -1499,12 +1567,12 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: background .15s, box-shadow .15s;
+            transition: background 0.15s ease, box-shadow 0.15s ease;
         }
 
         .send-btn:hover {
             background: #2ea043;
-            box-shadow: 0 0 0 3px #2ea04322;
+            box-shadow: none;
         }
 
         .send-btn:disabled {
@@ -1774,6 +1842,7 @@
                             </button>
                         </div>
                         <div class="input-right">
+                            <span class="char-hint" style="opacity:.7; margin-right:8px;">Ctrl+Space: inline complete</span>
                             <span class="char-hint" id="charHint"></span>
                             <button class="send-btn" id="sendBtn" onclick="send()" title="Send (Enter)">
                                 <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
@@ -1945,6 +2014,22 @@
             </div>
         </aside>
 
+        <div class="diff-modal" id="diffModal" onclick="if(event.target.id==='diffModal') closeDiffModal()">
+            <div class="diff-modal-card">
+                <div class="diff-modal-head">
+                    <span class="diff-modal-title" id="diffModalTitle">Patch Preview</span>
+                    <button class="pt-btn" onclick="closeDiffModal()" title="Close">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="diff-modal-body">
+                    <pre class="diff-modal-pre" id="diffModalBody"></pre>
+                </div>
+            </div>
+        </div>
+
     </div><!-- /app -->
 
     <script>
@@ -2108,6 +2193,30 @@
             return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
         }
 
+        function getActiveWorkbenchFile() {
+            return window.wbFiles.find(f => f.id === window.activeWbId) || null;
+        }
+
+        function detectLanguageFromFile(filename) {
+            const ext = (filename || '').split('.').pop().toLowerCase();
+            const map = {
+                py: 'python',
+                js: 'javascript',
+                ts: 'typescript',
+                jsx: 'javascript',
+                tsx: 'typescript',
+                html: 'html',
+                css: 'css',
+                json: 'json',
+                md: 'markdown',
+                java: 'java',
+                go: 'go',
+                rs: 'rust',
+                cs: 'csharp',
+            };
+            return map[ext] || ext || 'plaintext';
+        }
+
         function renderAttachmentTray() {
             if (!pendingAttachments.length) {
                 attachTray.style.display = 'none';
@@ -2153,8 +2262,62 @@
 
         // ── Enter to send ──
         inp.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.code === 'Space') {
+                e.preventDefault();
+                inlineCompleteInput();
+                return;
+            }
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
         });
+
+        let completionInFlight = false;
+        async function inlineCompleteInput() {
+            if (completionInFlight) return;
+            const value = inp.value;
+            const cursor = inp.selectionStart;
+            const prefix = value.slice(0, cursor);
+            const suffix = value.slice(cursor);
+
+            if (!prefix.trim() && !suffix.trim()) return;
+
+            const activeFile = getActiveWorkbenchFile();
+            const language = detectLanguageFromFile(activeFile?.filename || '');
+
+            completionInFlight = true;
+            logToTerminal('Requesting inline completion...', 'info');
+            try {
+                const res = await fetch('/complete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prefix,
+                        suffix,
+                        language
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    logToTerminal(`Inline completion failed: ${data.error || res.statusText}`, 'error');
+                    return;
+                }
+
+                const completion = data.completion || '';
+                if (!completion.trim()) {
+                    logToTerminal('No completion generated.', 'info');
+                    return;
+                }
+
+                inp.value = prefix + completion + suffix;
+                const nextPos = prefix.length + completion.length;
+                inp.setSelectionRange(nextPos, nextPos);
+                inp.dispatchEvent(new Event('input'));
+                logToTerminal('Inline completion inserted.', 'success');
+            } catch (e) {
+                logToTerminal(`Inline completion error: ${e.message}`, 'error');
+            } finally {
+                completionInFlight = false;
+            }
+        }
 
         // ── Quick prompt ──
         function q(text) {
@@ -2184,15 +2347,16 @@
                 if (topLines[0].match(/^(\/\/|#|\/\*)\s*([a-zA-Z0-9_\-\.\/]+)(\s*\*\/)?$/)) {
                     fn = topLines[0].replace(/^(\/\/|#|\/\*)\s*/, '').replace(/(\s*\*\/)$/, '');
                 }
+                const jsFn = fn.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
                 const html =
-                    '<div class="chat-code-card">' +
+                    '<div class="chat-code-card" data-filename="' + esc(fn) + '">' +
                     '<div class="chat-code-card-header">' +
                     '<div class="ccc-title">' +
                     '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.72 3.22a.75.75 0 011.06 1.06L2.06 8l3.72 3.72a.75.75 0 11-1.06 1.06L.47 8.53a.75.75 0 010-1.06l4.25-4.25zm6.56 0a.75.75 0 10-1.06 1.06L13.94 8l-3.72 3.72a.75.75 0 101.06 1.06l4.25-4.25a.75.75 0 000-1.06l-4.25-4.25z"/></svg>' +
                     ' ' + esc(fn) +
                     '</div>' +
-                    '<button class="ccc-expand" onclick="openInWorkbench(\'' + id + '\', \'' + langLabel + '\', \'' + esc(fn) + '\')" title="Expand to Workbench">' +
+                    '<button class="ccc-expand" onclick="openInWorkbench(\'' + id + '\', \'' + langLabel + '\', \'' + jsFn + '\')" title="Expand to Workbench">' +
                     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>' +
                     '</button>' +
                     '</div>' +
@@ -2205,6 +2369,8 @@
                     '<button class="c-action-btn" style="color:var(--accent-green);" onclick="handleCodeAction(\'run\', \'' + id + '\', \'' + langLabel + '\')"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.22 2.313A1.5 1.5 0 016.5 1.107l6.636 4.31a1.5 1.5 0 010 2.518l-6.636 4.31a1.5 1.5 0 01-2.28-1.258V2.313zM6 2.457v11.086L14.53 8 6 2.457z"/></svg> Run</button>' +
                     '<button class="c-action-btn" onclick="handleCodeAction(\'suggest\', \'' + id + '\', \'' + langLabel + '\')"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 1.5a4 4 0 017 2.6c0 1.8-.9 2.5-1.9 3.2-.8.5-1.6 1.1-1.6 2.2v1h-2v-1c0-1.8.9-2.5 1.9-3.2.8-.5 1.6-1.1 1.6-2.2a2 2 0 10-4 0h-2c0-1.4.6-2.6 1.5-3.5A3.97 3.97 0 015.5 1.5zm.5 12.5a1 1 0 112 0 1 1 0 01-2 0z"/></svg> Suggest</button>' +
                     '<button class="c-action-btn" onclick="handleCodeAction(\'pr\', \'' + id + '\', \'' + langLabel + '\')"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.75 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5zM2 3.75a2.75 2.75 0 114.383 2.22l1.64 3.28a2.75 2.75 0 11-1.342.671L5.04 6.64A2.75 2.75 0 012 3.75zM11.25 2.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5zM8.5 3.75a2.75 2.75 0 114.774 1.872l-1.927 3.855a2.75 2.75 0 11-1.343-.672L11.93 5.04A2.75 2.75 0 018.5 3.75z"/></svg> PR</button>' +
+                    '<button class="c-action-btn" onclick="showDiffForCodeBlock(\'' + id + '\', \'' + jsFn + '\')">Diff</button>' +
+                    '<button class="c-action-btn c-action-apply" onclick="applyCodeBlockPatch(\'' + id + '\', \'' + jsFn + '\')">Apply</button>' +
                     '</div>' +
                     '</div>';
                 codeBlocks.push(html);
@@ -2494,6 +2660,88 @@
             runActionAPI(actionType, code, langLabel);
         }
 
+        function closeDiffModal() {
+            const modal = document.getElementById('diffModal');
+            modal.classList.remove('open');
+        }
+
+        function openDiffModal(title, body) {
+            document.getElementById('diffModalTitle').textContent = title;
+            document.getElementById('diffModalBody').textContent = body;
+            document.getElementById('diffModal').classList.add('open');
+        }
+
+        function resolvePatchTarget(suggestedFilename) {
+            if (suggestedFilename && !suggestedFilename.startsWith('snippet.')) {
+                return suggestedFilename;
+            }
+            const active = getActiveWorkbenchFile();
+            if (active?.filename) return active.filename;
+            return '';
+        }
+
+        async function showDiffForCodeBlock(elementId, suggestedFilename) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const target = resolvePatchTarget(suggestedFilename);
+            if (!target) {
+                openDiffModal('Patch Preview', 'Unable to infer target file. Include a filename comment like "# app.py" at the top of the AI code block.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/diff_preview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: target, new_code: el.innerText })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    openDiffModal('Patch Preview Error', data.error || 'Failed to build diff preview');
+                    return;
+                }
+                openDiffModal(`Patch Preview · ${target}`, data.diff || '[No changes detected]');
+            } catch (e) {
+                openDiffModal('Patch Preview Error', e.message);
+            }
+        }
+
+        async function applyCodeBlockPatch(elementId, suggestedFilename) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const target = resolvePatchTarget(suggestedFilename);
+            if (!target) {
+                logToTerminal('Cannot apply patch: target file could not be inferred.', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/apply_generated_patch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: target, new_code: el.innerText })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    logToTerminal(`Patch apply failed: ${data.error || 'Unknown error'}`, 'error');
+                    return;
+                }
+
+                logToTerminal(`Patch applied to ${target}`, 'success');
+                addMsg('ai', `✅ **Patch Applied:** ${target}`, 'groq');
+                const openFile = window.wbFiles.find(f => f.filename === target);
+                if (openFile) {
+                    openFile.code = el.innerText;
+                    if (window.activeWbId === openFile.id) {
+                        renderWbTabs();
+                    }
+                }
+                loadWorkspaceFiles();
+            } catch (e) {
+                logToTerminal(`Patch apply error: ${e.message}`, 'error');
+            }
+        }
+
         function handleWorkbenchAction(actionType) {
             const activeFile = window.wbFiles.find(f => f.id === window.activeWbId);
             if (!activeFile) {
@@ -2638,11 +2886,20 @@
             saveCurrentSession('user', userVisible || '[Attachment]');
             showTyping();
 
+            const activeWbFile = getActiveWorkbenchFile();
+            const openWbFiles = (window.wbFiles || []).map(f => f.filename).filter(Boolean);
+
             try {
                 const res = await fetch('/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: composedMessage, mode })
+                    body: JSON.stringify({
+                        message: composedMessage,
+                        mode,
+                        includeProjectContext: true,
+                        activeFile: activeWbFile?.filename || '',
+                        openFiles: openWbFiles
+                    })
                 });
                 const data = await res.json();
                 document.getElementById('typing')?.remove();
@@ -2952,6 +3209,21 @@
 
         // ── Monaco Editor Setup ──
         window.monacoEditorInstance = null;
+        window.monacoInlineProvider = null;
+        window.inlineCompletionLastRequestAt = 0;
+
+        async function requestInlineCompletion(prefix, suffix, language) {
+            const res = await fetch('/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prefix, suffix, language })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                return '';
+            }
+            return (data.completion || '').replace(/\r/g, '');
+        }
 
         require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.41.0/min/vs' } });
         require(['vs/editor/editor.main'], function () {
@@ -2985,9 +3257,66 @@
                     theme: 'copilot-dark',
                     automaticLayout: true,
                     minimap: { enabled: false },
+                    inlineSuggest: { enabled: true },
                     fontSize: 13,
                     fontFamily: "'Consolas', 'Courier New', monospace",
                     padding: { top: 16 }
+                });
+
+                if (window.monacoInlineProvider) {
+                    window.monacoInlineProvider.dispose();
+                }
+
+                window.monacoInlineProvider = monaco.languages.registerInlineCompletionsProvider(mLang, {
+                    async provideInlineCompletions(model, position, context, token) {
+                        const linePrefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+                        if (!linePrefix.trim() || linePrefix.trim().length < 3) {
+                            return { items: [], dispose() { } };
+                        }
+
+                        const now = Date.now();
+                        const isAutomatic = context && context.triggerKind === monaco.languages.InlineCompletionTriggerKind.Automatic;
+                        if (isAutomatic && now - window.inlineCompletionLastRequestAt < 700) {
+                            return { items: [], dispose() { } };
+                        }
+                        window.inlineCompletionLastRequestAt = now;
+
+                        const start = { startLineNumber: 1, startColumn: 1, endLineNumber: position.lineNumber, endColumn: position.column };
+                        const endLine = model.getLineCount();
+                        const end = {
+                            startLineNumber: position.lineNumber,
+                            startColumn: position.column,
+                            endLineNumber: endLine,
+                            endColumn: model.getLineMaxColumn(endLine)
+                        };
+
+                        const prefix = model.getValueInRange(start);
+                        const suffix = model.getValueInRange(end);
+
+                        let insertText = '';
+                        try {
+                            insertText = await requestInlineCompletion(prefix, suffix, mLang);
+                        } catch (_) {
+                            insertText = '';
+                        }
+
+                        if (token.isCancellationRequested || !insertText.trim()) {
+                            return { items: [], dispose() { } };
+                        }
+
+                        return {
+                            items: [{
+                                insertText,
+                                range: new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column)
+                            }],
+                            dispose() { }
+                        };
+                    },
+                    freeInlineCompletions() { }
+                });
+
+                window.monacoEditorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Space, function () {
+                    window.monacoEditorInstance.trigger('keyboard', 'editor.action.inlineSuggest.trigger', {});
                 });
 
                 // Two-Way Sync Bind Event

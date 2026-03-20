@@ -5,7 +5,7 @@ Now with 3 FREE AI models!
 
 from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_cors import CORS
-from ai_engine import ask_groq, ask_deepseek, ask_mistral, smart_route, clear_memory
+from ai_engine import ask_groq, ask_deepseek, ask_mistral, smart_route, clear_memory, copilot_complete
 import os
 import json
 import uuid
@@ -13,6 +13,10 @@ import subprocess
 import tempfile
 import io
 import threading
+import re
+import time
+import difflib
+from pathlib import Path
 from datetime import datetime, UTC
 
 app = Flask(__name__, static_folder="static")
@@ -28,6 +32,181 @@ if not os.path.exists("data"):
 if not os.path.exists(SESSIONS_FILE):
     with open(SESSIONS_FILE, "w") as f:
         json.dump({}, f)
+
+PROJECT_CONTEXT_EXTS = {
+    ".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".md", ".html", ".css", ".yml", ".yaml", ".txt"
+}
+PROJECT_CONTEXT_SKIP_DIRS = {
+    ".git", "venv", "__pycache__", "node_modules", ".vscode", ".idea"
+}
+PROJECT_CONTEXT_MAX_FILES = 5
+PROJECT_CONTEXT_MAX_BYTES = 200_000
+REPO_INDEX_TTL_SECONDS = 8
+REPO_INDEX_LOCK = threading.RLock()
+REPO_INDEX = {
+    "last_scan": 0.0,
+    "files": {}
+}
+
+
+def _tokenize_query(text):
+    words = re.findall(r"[a-zA-Z_][a-zA-Z0-9_\-\.]{2,}", (text or "").lower())
+    return [w for w in words if w not in {"this", "that", "with", "from", "into", "code", "file", "help", "please"}]
+
+
+def _iter_project_files():
+    for root, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if d not in PROJECT_CONTEXT_SKIP_DIRS and not d.startswith(".")]
+        for filename in files:
+            ext = os.path.splitext(filename)[1].lower()
+            if ext not in PROJECT_CONTEXT_EXTS:
+                continue
+            full = os.path.join(root, filename)
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                continue
+            if size > PROJECT_CONTEXT_MAX_BYTES:
+                continue
+            rel = os.path.relpath(full, ".").replace("\\", "/")
+            yield rel, full
+
+
+def _refresh_repo_index(force=False):
+    now = time.time()
+    with REPO_INDEX_LOCK:
+        if not force and (now - REPO_INDEX["last_scan"]) < REPO_INDEX_TTL_SECONDS:
+            return REPO_INDEX
+
+        existing = REPO_INDEX["files"]
+        seen = set()
+
+        for rel_path, full_path in _iter_project_files():
+            seen.add(rel_path)
+            try:
+                stat = os.stat(full_path)
+                sig = (stat.st_mtime_ns, stat.st_size)
+            except OSError:
+                continue
+
+            prev = existing.get(rel_path)
+            if prev and prev.get("sig") == sig:
+                continue
+
+            try:
+                with open(full_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+            except Exception:
+                continue
+
+            existing[rel_path] = {
+                "sig": sig,
+                "content": content,
+                "content_lower": content.lower(),
+            }
+
+        removed = [p for p in existing.keys() if p not in seen]
+        for p in removed:
+            existing.pop(p, None)
+
+        REPO_INDEX["last_scan"] = now
+        return REPO_INDEX
+
+
+def _sanitize_open_files(open_files):
+    clean = set()
+    for item in open_files or []:
+        if not isinstance(item, str):
+            continue
+        normalized = item.replace("\\", "/").strip("/")
+        if not normalized:
+            continue
+        clean.add(normalized)
+        clean.add(os.path.basename(normalized))
+    return clean
+
+
+def _resolve_repo_path(filename):
+    if not filename or not isinstance(filename, str):
+        return None, "No filename provided"
+
+    clean = filename.replace("\\", "/").strip()
+    if not clean:
+        return None, "No filename provided"
+    if Path(clean).is_absolute():
+        return None, "Absolute paths are not allowed"
+
+    target = (Path(".") / Path(clean)).resolve()
+    root = Path(".").resolve()
+
+    try:
+        target.relative_to(root)
+    except ValueError:
+        return None, "Path escapes workspace"
+
+    rel = str(target.relative_to(root)).replace("\\", "/")
+    top = rel.split("/")[0] if rel else ""
+    if top in PROJECT_CONTEXT_SKIP_DIRS:
+        return None, "Editing this directory is not allowed"
+
+    return str(target), ""
+
+
+def _score_file(rel_path, content_lower, keywords, active_file, open_files):
+    score = 0
+    basename = os.path.basename(rel_path)
+    if active_file and basename == active_file:
+        score += 16
+    if basename in open_files or rel_path in open_files:
+        score += 8
+    if rel_path in open_files:
+        score += 4
+
+    if keywords:
+        score += sum(2 for kw in keywords if kw in rel_path.lower())
+        score += sum(content_lower.count(kw) for kw in keywords)
+
+    return score
+
+
+def _build_project_context(query, active_file="", open_files=None):
+    open_files = _sanitize_open_files(open_files)
+    keywords = _tokenize_query(query)
+    scored = []
+
+    repo = _refresh_repo_index()
+    for rel_path, row in repo["files"].items():
+        content = row["content"]
+        content_lower = row["content_lower"]
+        score = _score_file(rel_path, content_lower, keywords, active_file, open_files)
+        if score <= 0 and not (active_file and os.path.basename(rel_path) == active_file):
+            continue
+
+        snippet = content
+        if keywords:
+            first_hit = min((content_lower.find(k) for k in keywords if k in content_lower), default=-1)
+            if first_hit >= 0:
+                start = max(0, first_hit - 700)
+                end = min(len(content), first_hit + 1400)
+                snippet = content[start:end]
+        snippet = snippet[:2200].strip()
+        scored.append((score, rel_path, snippet))
+
+    if not scored:
+        return ""
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    selected = scored[:PROJECT_CONTEXT_MAX_FILES]
+    blocks = []
+    for _, rel_path, snippet in selected:
+        if not snippet:
+            continue
+        blocks.append(f"[File: {rel_path}]\n{snippet}")
+
+    if not blocks:
+        return ""
+
+    return "\n\n".join(blocks)
 
 def _backup_corrupt_sessions(raw_text):
     ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -101,12 +280,25 @@ def favicon():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.json
+    data = request.json or {}
     message = data.get("message", "").strip()
     mode = data.get("mode", "smart")
+    include_project_context = bool(data.get("includeProjectContext", True))
+    active_file = os.path.basename(data.get("activeFile", "") or "")
+    open_files = data.get("openFiles", []) or []
 
     if not message:
         return jsonify({"error": "Please type a message!"}), 400
+
+    if include_project_context:
+        project_context = _build_project_context(message, active_file=active_file, open_files=open_files)
+        if project_context:
+            message = (
+                "Project context (read-only snippets from local files):\n"
+                f"{project_context}\n\n"
+                "User request:\n"
+                f"{message}"
+            )
 
     try:
         if mode == "groq":
@@ -126,6 +318,81 @@ def chat():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/complete", methods=["POST"])
+def inline_complete():
+    data = request.json or {}
+    prefix = data.get("prefix", "")
+    suffix = data.get("suffix", "")
+    language = data.get("language", "")
+
+    if not prefix.strip() and not suffix.strip():
+        return jsonify({"error": "No completion context provided"}), 400
+
+    try:
+        completion = copilot_complete(prefix=prefix, suffix=suffix, language=language)
+        return jsonify({"completion": completion or ""})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/diff_preview", methods=["POST"])
+def diff_preview():
+    data = request.json or {}
+    filename = data.get("filename", "")
+    new_code = data.get("new_code", "")
+
+    target_path, err = _resolve_repo_path(filename)
+    if err:
+        return jsonify({"error": err}), 400
+
+    if not os.path.exists(target_path):
+        return jsonify({"error": f"File not found: {filename}"}), 404
+
+    try:
+        with open(target_path, "r", encoding="utf-8") as f:
+            old_code = f.read()
+    except Exception as e:
+        return jsonify({"error": f"Failed to read file: {str(e)}"}), 500
+
+    old_lines = old_code.splitlines(keepends=True)
+    new_lines = (new_code or "").splitlines(keepends=True)
+    diff = "".join(difflib.unified_diff(
+        old_lines,
+        new_lines,
+        fromfile=filename,
+        tofile=filename,
+        lineterm=""
+    ))
+
+    return jsonify({
+        "filename": filename,
+        "diff": diff or "[No changes detected]",
+        "changed": old_code != (new_code or "")
+    })
+
+
+@app.route("/apply_generated_patch", methods=["POST"])
+def apply_generated_patch():
+    data = request.json or {}
+    filename = data.get("filename", "")
+    new_code = data.get("new_code", "")
+
+    target_path, err = _resolve_repo_path(filename)
+    if err:
+        return jsonify({"error": err}), 400
+
+    if not os.path.exists(target_path):
+        return jsonify({"error": f"File not found: {filename}"}), 404
+
+    try:
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(new_code or "")
+        _refresh_repo_index(force=True)
+        return jsonify({"status": "applied", "filename": filename})
+    except Exception as e:
+        return jsonify({"error": f"Failed to apply patch: {str(e)}"}), 500
 
 
 @app.route("/clear", methods=["POST"])

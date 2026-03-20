@@ -56,6 +56,15 @@ RULES:
 9. If greeted with "hi" or "hello", reply in ONE short sentence only
 """
 
+INLINE_COMPLETION_SYSTEM_PROMPT = """You are a code completion engine.
+Return only the code that should be inserted at the cursor.
+Rules:
+- No markdown, no backticks, no explanations.
+- Keep completion concise and syntactically correct.
+- Do not repeat the provided prefix.
+- Respect the provided suffix so the final code remains valid.
+"""
+
 # ── Conversation Memory ──────────────────────────────────────────────────────
 groq_history     = []
 deepseek_history = []
@@ -211,6 +220,48 @@ def ask_mistral(message: str) -> str:
     print("[INFO] All Mistral models unavailable, using Groq fallback")
     groq_reply = ask_groq(message)
     return groq_reply
+
+
+def copilot_complete(prefix: str, suffix: str = "", language: str = "") -> str:
+    """Generate an inline completion using the fastest Groq model set."""
+    lang_hint = language or "plaintext"
+    user_prompt = (
+        f"Language: {lang_hint}\n"
+        "Complete the code at <CURSOR>.\n\n"
+        "PREFIX:\n"
+        f"{prefix}\n\n"
+        "SUFFIX:\n"
+        f"{suffix}\n"
+    )
+
+    last_error = ""
+    for model in GROQ_MODELS:
+        try:
+            response = groq_client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": INLINE_COMPLETION_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.15,
+                max_tokens=300,
+            )
+            reply = (response.choices[0].message.content or "").strip()
+            if not reply:
+                continue
+
+            if reply.startswith("```"):
+                reply = reply.strip("`")
+                reply = "\n".join(reply.split("\n")[1:]).strip()
+
+            return reply
+        except Exception as e:
+            last_error = str(e)
+            if "429" in last_error or "rate limit" in last_error.lower() or "ratelimit" in last_error.lower():
+                continue
+            break
+
+    return ""
 
 
 # ── Smart Router ──────────────────────────────────────────────────────────────
